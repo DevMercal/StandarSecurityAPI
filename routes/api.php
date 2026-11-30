@@ -34,7 +34,7 @@ Route::middleware('auth:api')->group(function () {
         Route::post('users/assign-role/{id}', 'assignRoles');
         Route::post('users/resetPassword', 'resetPassword');
         Route::post('users/change-password', 'updatePassword');
-        Route::post('users/{id}/revoke-session', 'revokeSession');
+        //Route::post('users/{id}/revoke-session', 'revokeSession');
         Route::get('users/employees/search/{cedula}', 'searchByCedulaSigesp');
     });
 });
