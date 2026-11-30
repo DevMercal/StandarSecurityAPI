@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Trait\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class TimeToken extends Model
 {
     /** @use HasFactory<\Database\Factories\TimeTokenFactory> */
-    use HasFactory;
+    use HasFactory, Auditable;
     
     protected $primaryKey = 'id_time_token';
     

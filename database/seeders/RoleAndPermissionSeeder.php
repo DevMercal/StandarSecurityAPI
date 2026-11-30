@@ -37,6 +37,9 @@ class RoleAndPermissionSeeder extends Seeder
             /*PERMISOS DE MODELO DE EXPIRY MONTHS */
             ['name' => 'view_expiry_months', 'description' => 'Ver meses de expiración de clave.'],
             ['name' => 'create_expiry_months', 'description' => 'Crear meses de expiración de clave.'],
+            /*PERMISOS DE MODELO DE AUDIT LOG */
+            ['name' => 'view_logs_system', 'description' => 'Visualizar lista de logs'],
+            ['name' => 'show_logs_system', 'description' => 'Ver detalles del log']
         ];
 
         $countPermission = 0;

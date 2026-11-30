@@ -2,65 +2,50 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreAuditLogsRequest;
-use App\Http\Requests\UpdateAuditLogsRequest;
+use Exception;
 use App\Models\AuditLogs;
+use Illuminate\Http\Request;
+use App\Trait\AuthorizesApiRequest;
+use App\Http\Resources\AuditLogsResource;
 
 class AuditLogsController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    use AuthorizesApiRequest;
+    public function index(Request $request)
     {
-        //
-    }
+        if ($authError = $this->authorizeApiUser('view_logs_system')) {
+            return $authError;
+        }
+        try {
+            $logs = AuditLogs::with('user')
+                ->when($request->entity, function($query) use ($request){
+                    return $query->where('entity', 'LIKE', '%' . $request->entity . '%');
+                })
+                ->latest()
+                ->paginate(30);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreAuditLogsRequest $request)
-    {
-        //
+            return AuditLogsResource::collection($logs);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => 'Errors Server',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
     }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(AuditLogs $auditLogs)
+    public function show($id)
     {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(AuditLogs $auditLogs)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateAuditLogsRequest $request, AuditLogs $auditLogs)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(AuditLogs $auditLogs)
-    {
-        //
+        if ($authError = $this->authorizeApiUser('show_logs_system')) {
+            return $authError;
+        }
+        try {
+            $log = AuditLogs::findOrFail($id);
+            return new AuditLogsResource($log);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => 'Errors Server',
+                'errors' => $e->getMessage()
+            ]);
+        }
     }
 }
