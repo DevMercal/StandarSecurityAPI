@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\ExpiryMonth;
+use App\Models\TimeToken;
 use App\Models\User;
 use App\Observers\GenericObserver;
 use App\Observers\UserObserver;
@@ -26,8 +27,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         User::observe(UserObserver::class);
-        ExpiryMonth::observe(GenericObserver::class);
         Role::observe(GenericObserver::class);
+        TimeToken::observe(GenericObserver::class);
         Permission::observe(GenericObserver::class);
+        ExpiryMonth::observe(GenericObserver::class);
     }
 }

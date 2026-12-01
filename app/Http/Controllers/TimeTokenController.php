@@ -2,63 +2,73 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
+use App\Models\TimeToken;
+use Illuminate\Support\Facades\DB;
+use App\Trait\AuthorizesApiRequest;
 use App\Http\Requests\StoreTimeTokenRequest;
 use App\Http\Requests\UpdateTimeTokenRequest;
-use App\Models\TimeToken;
 
 class TimeTokenController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use AuthorizesApiRequest;
+
     public function index()
     {
-        //
+        if ($authError = $this->authorizeApiUser('view_time_token')) {
+            return $authError;
+        }
+        try {
+            $timeToken = TimeToken::all();
+            if ($timeToken->isEmpty()) {
+                return response()->json([
+                    'message' => 'No se encontraron registros.'
+                ], 200);
+            }else {
+                return response()->json([
+                    'timeToken' => $timeToken
+                ], 200);
+            }        
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => 'Errors Server',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreTimeTokenRequest $request)
     {
-        //
+        if ($authError = $this->authorizeApiUser('create_time_token')) {
+            return $authError;
+        }
+        $validatedData = $request->validated();
+        DB::beginTransaction();
+        try {
+            $timeToken = TimeToken::create([
+                'time_token' => $validatedData['timeToken'],
+                'description' => $validatedData['description'],
+                'is_active' => 1
+            ]);
+            DB::commit();
+            return response()->json([
+                'message' => 'Registro de tiempo de token correcto.',
+                'timeToken' => $timeToken
+            ], 201);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Errors Server',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(TimeToken $timeToken)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(TimeToken $timeToken)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateTimeTokenRequest $request, TimeToken $timeToken)
     {
         //
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(TimeToken $timeToken)
     {
         //

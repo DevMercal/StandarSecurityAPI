@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
+use App\Models\ExpiryMonth;
+use Illuminate\Support\Facades\DB;
+use App\Trait\AuthorizesApiRequest;
 use App\Http\Requests\StoreExpiryMonthRequest;
 use App\Http\Requests\UpdateExpiryMonthRequest;
 use App\Http\Resources\ExpiryMonthsResource;
-use App\Models\ExpiryMonth;
-use App\Trait\AuthorizesApiRequest;
-use Exception;
-use Illuminate\Support\Facades\DB;
-
-use function PHPUnit\Framework\isEmpty;
 
 class ExpiryMonthController extends Controller
 {
@@ -42,6 +40,9 @@ class ExpiryMonthController extends Controller
 
     public function store(StoreExpiryMonthRequest $request)
     {
+        if ($authError = $this->authorizeApiUser('create_expiry_months')) {
+            return $authError;
+        }
         $validatedData = $request->validated();
         DB::beginTransaction();
         try {

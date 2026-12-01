@@ -3,7 +3,10 @@
 namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Override;
 
 class StoreTimeTokenRequest extends FormRequest
 {
@@ -12,7 +15,7 @@ class StoreTimeTokenRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +26,16 @@ class StoreTimeTokenRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'timeToken' => 'required|integer',
+            'description' => 'required|string'
         ];
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'message' => 'Failed Inputs',
+            'errors' => $validator->errors()
+        ], 422));
     }
 }

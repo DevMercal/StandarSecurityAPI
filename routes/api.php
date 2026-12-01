@@ -7,6 +7,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\AuditLogsController;
 use App\Http\Controllers\ExpiryMonthController;
+use App\Http\Controllers\TimeTokenController;
 use Illuminate\Support\Facades\Route;
 /*
 Route::get('/user', function (Request $request) {
@@ -45,4 +46,6 @@ Route::middleware('auth:api')->group(function () {
 
     //RITAS DE MODELO DE EXPIRY MONTHS
     Route::apiResource('expiryMonths', ExpiryMonthController::class);
+    // RUTAS DE MODELO DE TIME TOKEN
+    Route::apiResource('timeToken', TimeTokenController::class);
 });
