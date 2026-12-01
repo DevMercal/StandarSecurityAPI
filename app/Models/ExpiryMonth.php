@@ -14,7 +14,7 @@ class ExpiryMonth extends Model
     protected $primaryKey = 'id_expiry_month';
 
     protected $fillable = [
-        'expiry_months',
+        'months',
         'description'
     ];
 

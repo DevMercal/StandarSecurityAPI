@@ -6,6 +6,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\AuditLogsController;
+use App\Http\Controllers\ExpiryMonthController;
 use Illuminate\Support\Facades\Route;
 /*
 Route::get('/user', function (Request $request) {
@@ -41,4 +42,7 @@ Route::middleware('auth:api')->group(function () {
     // Auditoría
     Route::get('audit-logs', [AuditLogsController::class, 'index']);
     Route::get('audit-logs/{id}', [AuditLogsController::class, 'show']);
+
+    //RITAS DE MODELO DE EXPIRY MONTHS
+    Route::apiResource('expiryMonths', ExpiryMonthController::class);
 });

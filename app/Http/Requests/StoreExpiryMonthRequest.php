@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreExpiryMonthRequest extends FormRequest
 {
@@ -12,7 +14,7 @@ class StoreExpiryMonthRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +25,16 @@ class StoreExpiryMonthRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'months' => 'required|integer|digits_between:1,2',
+            'description' => 'required|string'
         ];
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'message' => 'Falided Inputs',
+            'errors' => $validator->errors()
+        ], 422));        
     }
 }

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('entity');
             $table->unsignedBigInteger('entity_id');
             $table->string('action');
-            $table->json('old_values');
+            $table->json('old_values')->nullable();
             $table->json('new_values');
             $table->foreignId('user_id')->nullable()->constrained();
             $table->string('ip_address');

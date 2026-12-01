@@ -4,61 +4,70 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreExpiryMonthRequest;
 use App\Http\Requests\UpdateExpiryMonthRequest;
+use App\Http\Resources\ExpiryMonthsResource;
 use App\Models\ExpiryMonth;
+use App\Trait\AuthorizesApiRequest;
+use Exception;
+use Illuminate\Support\Facades\DB;
+
+use function PHPUnit\Framework\isEmpty;
 
 class ExpiryMonthController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use AuthorizesApiRequest;
+    
     public function index()
     {
-        //
+        if ($authError = $this->authorizeApiUser('view_expiry_months')) {
+            return $authError;
+        }
+        try {
+            $expiryMonth = ExpiryMonth::all();
+            if ($expiryMonth->isEmpty()) {
+                return response()->json([
+                    'message' => 'No se encontraron registros.'
+                ], 200);
+            }else {
+                return response()->json([
+                    'expiryMonth' => ExpiryMonthsResource::collection($expiryMonth)
+                ], 200);
+            }
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => 'Errors Server',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreExpiryMonthRequest $request)
     {
-        //
+        $validatedData = $request->validated();
+        DB::beginTransaction();
+        try {
+            $expiryMonth = ExpiryMonth::create([
+                'months' => $validatedData['months'],
+                'description' => $validatedData['description']
+            ]);
+            DB::commit();
+            return response()->json([
+                'message' => 'Tiempo de expiración de clave registrado.',
+                'expiryMonths' => new ExpiryMonthsResource($expiryMonth)
+            ], 201);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Errors Server',
+                'errors' => $e->getMessage()
+            ], 500);
+        }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(ExpiryMonth $expiryMonth)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(ExpiryMonth $expiryMonth)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateExpiryMonthRequest $request, ExpiryMonth $expiryMonth)
     {
         //
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(ExpiryMonth $expiryMonth)
     {
         //

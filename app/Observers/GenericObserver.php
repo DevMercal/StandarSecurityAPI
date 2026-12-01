@@ -42,7 +42,7 @@ class GenericObserver
             return;
         }
 
-        if (app()->runningInConsole() && !app()->environment('testing') || !app()->environment('local')) {
+        if (!config('audit.enabled', true)) {
             return;
         }
 
@@ -51,7 +51,6 @@ class GenericObserver
         try {
             $userId = null;
 
-            // Extraemos el ID del usuario de forma directa y segura
             if ($model instanceof \App\Models\User) {
                 $userId = $model->getKey();
             } else {
@@ -65,7 +64,7 @@ class GenericObserver
                 'old_values' => $this->filterFields($old),
                 'new_values' => $this->filterFields($new),
                 'user_id'    => $userId,
-                'ip_address' => request()->ip(),
+                'ip_address' => app()->runningInConsole() ? 'console' : request()->ip(),
             ]);
         } catch (\Throwable $e) {
             logger()->error('Error guardando auditoría: ' . $e->getMessage());
